@@ -16,6 +16,10 @@ import { ExtractionModule } from './modules/extraction/extraction.module';
 import { AwsS3Module } from './modules/integration/aws-s3/aws-s3.module';
 import { WorkflowModule } from './modules/workflow/workflow.module';
 
+import { StorageModule } from './storage/storage.module';
+
+import { DynamoModule } from './database/dynamo/dynamo.module';
+
 @Module({
   controllers: [AppController],
   imports: [
@@ -38,6 +42,9 @@ import { WorkflowModule } from './modules/workflow/workflow.module';
     LoggerModule,
     AwsS3Module,
     WorkflowModule,
+    StorageModule,
+
+     DynamoModule,
     DocumentIntakeModule,
     ExtractionModule,
   ],
