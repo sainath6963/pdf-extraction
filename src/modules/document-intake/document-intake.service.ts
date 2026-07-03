@@ -19,7 +19,7 @@ export class DocumentIntakeService {
     return this.workflowStore.createPackage(dto);
   }
 
-  uploadSourceDocument(
+  async uploadSourceDocument(
     packageId: string,
     file: Express.Multer.File | undefined,
     dto: UploadSourceDocumentDto,
@@ -28,8 +28,8 @@ export class DocumentIntakeService {
       throw new BadRequestException('sourceDocument file is required');
     }
 
-    const updated = this.workflowStore.updatePackage(packageId, (item) => {
-      const stored = this.buildStoredFileRecord(packageId, file, 'source_document', {
+    const updated = await this.workflowStore.updatePackage(packageId, async (item) => {
+      const stored = await this.buildStoredFileRecord(packageId, file, 'source_document', {
         detectedType: dto.sourceType ?? this.detectSourceType(file.originalname),
       });
 
@@ -41,7 +41,7 @@ export class DocumentIntakeService {
     return updated;
   }
 
-  uploadSupportingDocument(
+  async uploadSupportingDocument(
     packageId: string,
     file: Express.Multer.File | undefined,
     _dto: UploadSupportingDocumentDto,
@@ -50,8 +50,8 @@ export class DocumentIntakeService {
       throw new BadRequestException('supportingDocument file is required');
     }
 
-    const updated = this.workflowStore.updatePackage(packageId, (item) => {
-      const stored = this.buildStoredFileRecord(packageId, file, 'supporting_document', {
+    const updated = await this.workflowStore.updatePackage(packageId, async (item) => {
+      const stored = await this.buildStoredFileRecord(packageId, file, 'supporting_document', {
         detectedType: 'supporting_document',
       });
 
@@ -63,7 +63,7 @@ export class DocumentIntakeService {
     return updated;
   }
 
-  getSourceDocumentContent(packageId: string) {
+  async getSourceDocumentContent(packageId: string) {
     const documentPackage = this.workflowStore.getPackageOrThrow(packageId);
     const sourceDocument = documentPackage.sourceDocument;
 
@@ -71,7 +71,7 @@ export class DocumentIntakeService {
       throw new NotFoundException('Source document was not uploaded for this package');
     }
 
-    const storedFile = this.s3StorageService.getStoredFile(sourceDocument.objectKey);
+    const storedFile = await this.s3StorageService.getStoredFile(sourceDocument.objectKey);
     if (!storedFile) {
       throw new NotFoundException('Stored source document content was not found');
     }
@@ -79,15 +79,26 @@ export class DocumentIntakeService {
     return storedFile;
   }
 
-  private buildStoredFileRecord(
+  async getSourceDocumentUrl(packageId: string, expiresInSeconds?: number): Promise<string> {
+    const documentPackage = this.workflowStore.getPackageOrThrow(packageId);
+    const sourceDocument = documentPackage.sourceDocument;
+
+    if (!sourceDocument) {
+      throw new NotFoundException('Source document was not uploaded for this package');
+    }
+
+    return this.s3StorageService.getPresignedUrl(sourceDocument.objectKey, expiresInSeconds);
+  }
+
+  private async buildStoredFileRecord(
     packageId: string,
     file: Express.Multer.File,
     role: 'source_document' | 'supporting_document',
     options: {
       detectedType: SourceDocumentType | 'supporting_document';
     },
-  ): StoredFileRecord {
-    const storage = this.s3StorageService.storeRawFile(file, {
+  ): Promise<StoredFileRecord> {
+    const storage = await this.s3StorageService.storeRawFile(file, {
       packageId,
       role,
       filename: file.originalname,

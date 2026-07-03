@@ -48,12 +48,12 @@ export class WorkflowStoreService {
     return structuredClone(item);
   }
 
-  updatePackage(
+async updatePackage(
     packageId: string,
-    mutator: (current: DocumentPackage) => DocumentPackage,
-  ): DocumentPackage {
+    mutator: (current: DocumentPackage) => DocumentPackage | Promise<DocumentPackage>,
+  ): Promise<DocumentPackage> {
     const current = this.getPackageOrThrow(packageId);
-    const updated = mutator(current);
+    const updated = await mutator(current);
     updated.updatedAt = new Date().toISOString();
     this.packages.set(packageId, updated);
     return structuredClone(updated);

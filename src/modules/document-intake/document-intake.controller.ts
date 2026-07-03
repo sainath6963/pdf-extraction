@@ -10,8 +10,7 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBody, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Response } from 'express';
-
+import type { Response } from 'express';
 import { CreateDocumentPackageDto } from './dto/create-document-package.dto';
 import { UploadSourceDocumentDto } from './dto/upload-source-document.dto';
 import { UploadSupportingDocumentDto } from './dto/upload-supporting-document.dto';
@@ -30,13 +29,20 @@ export class DocumentIntakeController {
 
   @Get('packages/:packageId/source-document/content')
   @ApiOperation({ summary: 'Fetch the uploaded source document content' })
-  getSourceDocumentContent(@Param('packageId') packageId: string, @Res() response: Response) {
-    const file = this.documentIntakeService.getSourceDocumentContent(packageId);
+  async getSourceDocumentContent(@Param('packageId') packageId: string, @Res() response: Response) {
+    const file = await this.documentIntakeService.getSourceDocumentContent(packageId);
 
     response.setHeader('Content-Type', file.mimeType);
     response.setHeader('Content-Length', String(file.sizeBytes));
     response.setHeader('Content-Disposition', `inline; filename="${encodeURIComponent(file.filename)}"`);
     response.send(file.buffer);
+  }
+
+  @Get('packages/:packageId/source-document/url')
+  @ApiOperation({ summary: 'Generate a temporary presigned URL for the source document' })
+  async getSourceDocumentUrl(@Param('packageId') packageId: string) {
+    const url = await this.documentIntakeService.getSourceDocumentUrl(packageId);
+    return { url };
   }
 
   @Post('packages/:packageId/source-document')

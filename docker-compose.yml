@@ -11,9 +11,31 @@ services:
       NODE_ENV: development
       PORT: 4100
       CHOKIDAR_USEPOLLING: 'true'
+      S3_BUCKET_NAME: pdf-extraction-raw-files
+      S3_ENDPOINT: http://localstack:4566
+      S3_PUBLIC_ENDPOINT: http://localhost:4566
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
     ports:
       - '4100:4100'
     volumes:
       - .:/app
       - /app/node_modules
     command: npm run start:dev
+    depends_on:
+      - localstack
+
+  localstack:
+    image: localstack/localstack:3
+    container_name: pdf-extraction-localstack
+    environment:
+      SERVICES: s3
+      DEFAULT_REGION: us-east-1
+    ports:
+      - '4566:4566'
+    volumes:
+      - localstack-data:/var/lib/localstack
+
+volumes:
+  localstack-data:
