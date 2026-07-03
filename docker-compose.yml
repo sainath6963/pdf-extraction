@@ -1,12 +1,17 @@
+version: '3.9'
+
 services:
   app:
     build:
       context: .
       dockerfile: Dockerfile
       target: development
+
     container_name: pdf-extraction-backend
+
     env_file:
       - ${ENV_FILE:-.env.example}
+
     environment:
       NODE_ENV: development
       PORT: 4100
@@ -18,10 +23,12 @@ services:
       AWS_ACCESS_KEY_ID: test
       AWS_SECRET_ACCESS_KEY: test
     ports:
-      - '4100:4100'
+      - "4100:4100"
+
     volumes:
       - .:/app
       - /app/node_modules
+
     command: npm run start:dev
     depends_on:
       - localstack
