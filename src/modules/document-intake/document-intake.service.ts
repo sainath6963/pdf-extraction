@@ -7,7 +7,8 @@ import { SourceDocumentType, StoredFileRecord } from '../workflow/workflow.types
 import { CreateDocumentPackageDto } from './dto/create-document-package.dto';
 import { UploadSourceDocumentDto } from './dto/upload-source-document.dto';
 import { UploadSupportingDocumentDto } from './dto/upload-supporting-document.dto';
-
+import { PresignSourceDocumentDto } from './dto/presign-source-document.dto';
+import { CompleteSourceDocumentDto } from './dto/complete-source-document.dto';
 @Injectable()
 export class DocumentIntakeService {
   constructor(
@@ -121,4 +122,38 @@ export class DocumentIntakeService {
   private detectSourceType(filename: string): SourceDocumentType {
     return filename.toLowerCase().endsWith('.zip') ? 'uad_3_6_zip' : 'pdf';
   }
+
+  async presignSourceDocumentUpload(packageId: string, dto: PresignSourceDocumentDto) {
+  this.workflowStore.getPackageOrThrow(packageId);
+
+  const { uploadUrl, objectKey, bucket } = await this.s3StorageService.getPresignedUploadUrl(
+    { packageId, role: 'source_document', filename: dto.filename },
+    dto.contentType,
+  );
+
+  return { uploadUrl, objectKey, bucket };
+}
+
+async completeSourceDocumentUpload(packageId: string, dto: CompleteSourceDocumentDto) {
+  const updated = await this.workflowStore.updatePackage(packageId, async (item) => {
+    const stored: StoredFileRecord = {
+      id: randomUUID(),
+      role: 'source_document',
+      type: dto.sourceType ?? this.detectSourceType(dto.filename),
+      filename: dto.filename,
+      mimeType: dto.contentType || 'application/octet-stream',
+      sizeBytes: dto.sizeBytes,
+      uploadedAt: new Date().toISOString(),
+      bucket: this.s3StorageService.bucketName,
+      objectKey: dto.objectKey,
+      storageUri: `s3://${this.s3StorageService.bucketName}/${dto.objectKey}`,
+    };
+
+    item.sourceDocument = stored;
+    item.status = 'source_uploaded';
+    return item;
+  });
+
+  return updated;
+}
 }

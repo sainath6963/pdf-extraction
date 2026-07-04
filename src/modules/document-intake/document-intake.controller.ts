@@ -15,6 +15,8 @@ import { CreateDocumentPackageDto } from './dto/create-document-package.dto';
 import { UploadSourceDocumentDto } from './dto/upload-source-document.dto';
 import { UploadSupportingDocumentDto } from './dto/upload-supporting-document.dto';
 import { DocumentIntakeService } from './document-intake.service';
+import { CompleteSourceDocumentDto } from './dto/complete-source-document.dto';
+import { PresignSourceDocumentDto } from './dto/presign-source-document.dto';
 
 @ApiTags('document-intake')
 @Controller('document-intake')
@@ -90,4 +92,23 @@ export class DocumentIntakeController {
   ) {
     return this.documentIntakeService.uploadSupportingDocument(packageId, file, dto);
   }
+
+
+  @Post('packages/:packageId/source-document/presign-upload')
+@ApiOperation({ summary: 'Get a presigned URL to upload the source document directly to S3' })
+presignSourceDocumentUpload(
+  @Param('packageId') packageId: string,
+  @Body() dto: PresignSourceDocumentDto,
+) {
+  return this.documentIntakeService.presignSourceDocumentUpload(packageId, dto);
+}
+
+@Post('packages/:packageId/source-document/complete')
+@ApiOperation({ summary: 'Confirm a direct-to-S3 upload and persist its metadata' })
+completeSourceDocumentUpload(
+  @Param('packageId') packageId: string,
+  @Body() dto: CompleteSourceDocumentDto,
+) {
+  return this.documentIntakeService.completeSourceDocumentUpload(packageId, dto);
+}
 }

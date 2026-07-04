@@ -1,6 +1,7 @@
 import { IsIn, IsOptional, IsString } from 'class-validator';
 
-import { SOURCE_DOCUMENT_TYPES, SourceDocumentType } from '../../workflow/workflow.types';
+import { SOURCE_DOCUMENT_TYPES, type SourceDocumentType } from '../../workflow/workflow.types';
+
 
 export class UploadSourceDocumentDto {
   @IsOptional()

@@ -18,13 +18,9 @@
     "test:cov": "jest --coverage"
   },
   "dependencies": {
-<<<<<<< HEAD
-    "@aws-sdk/client-s3": "^3.1079.0",
-=======
     "@aws-sdk/client-dynamodb": "^3.1079.0",
     "@aws-sdk/client-s3": "^3.1079.0",
     "@aws-sdk/lib-dynamodb": "^3.1079.0",
->>>>>>> 85acbc68c48b5873c8db0b8160888f10ef5a82de
     "@aws-sdk/s3-request-presigner": "^3.1079.0",
     "@nestjs/common": "^11.0.1",
     "@nestjs/config": "^4.0.2",

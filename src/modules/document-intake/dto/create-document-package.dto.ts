@@ -4,7 +4,7 @@ export class CreateDocumentPackageDto {
   @IsString()
   @MinLength(3)
   @MaxLength(120)
-  packageName: string;
+  packageName!: string;
 
   @IsOptional()
   @IsString()
